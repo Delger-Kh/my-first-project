@@ -1,0 +1,10 @@
+# plant_api.dart-ийн хамаарал (IDE/analyzer-т package:http олдохын тулд).
+# Flutter төсөлдөө хуулахдаа зөвхөн http мөрийг тэр төслийн pubspec.yaml-д нэмнэ.
+name: plant_api_client
+publish_to: none
+
+environment:
+  sdk: ^3.0.0
+
+dependencies:
+  http: ^1.2.0

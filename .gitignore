@@ -6,3 +6,5 @@ __pycache__/
 *.docx
 .pytest_cache/
 *.db
+.dart_tool/
+pubspec.lock
