@@ -15,8 +15,8 @@ def fixture_client():
 
 
 def fake_image(seed=b"leaf"):
-    """1KB-аас том хуурамч зургийн байт үүсгэнэ."""
-    return seed * 400  # 1KB-аас их
+    """JPEG-ийн гарын үсэгтэй (FF D8 FF), 1KB-аас том хуурамч зураг үүсгэнэ."""
+    return b"\xff\xd8\xff\xe0" + seed * 400  # Лаб 12: magic bytes шалгалтыг давна
 
 
 def test_health(client):
@@ -52,3 +52,12 @@ def test_blurry_image_rejected(client):
 
 def test_history_lists_diagnoses(client):
     assert len(client.get("/api/diagnoses").json()) >= 1
+
+
+def test_text_file_named_jpg_rejected(client):
+    r = client.post(
+        "/api/diagnoses",
+        data={"plant_name": "Улаан лооль"},
+        files={"image": ("leaf.jpg", b"not an image " * 200, "image/jpeg")},
+    )
+    assert r.status_code == 422
