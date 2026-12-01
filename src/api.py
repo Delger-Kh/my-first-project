@@ -15,10 +15,10 @@ from sqlalchemy import select, text
 
 from app import APP_NAME
 from db import Diagnosis, Disease, SessionLocal, db_kind, init_db
+from validation import MAX_IMAGE_BYTES, validate_image_upload
 
 VERSION = "1.1"
 CONFIDENCE_THRESHOLD = 0.70  # Лаб 5: үүнээс бага бол агрономич хянана
-MIN_IMAGE_BYTES = 1024  # хэт жижиг файл = тодорхойгүй зураг
 
 
 @asynccontextmanager
@@ -69,14 +69,12 @@ def list_diseases():
 @app.post("/api/diagnoses", status_code=201)
 async def create_diagnosis(plant_name: str = Form(...), image: UploadFile = File(...)):
     """Навчны зургийг хүлээн авч онош гаргаад, өгөгдлийн санд хадгална."""
-    data = await image.read()
-    # Flutter-ийн http сан content-type-г ихэвчлэн octet-stream гэж илгээдэг тул
-    # файлын өргөтгөлийг ч шалгана
-    is_image = (image.content_type or "").startswith("image/") or (
-        (image.filename or "").lower().endswith((".jpg", ".jpeg", ".png", ".webp"))
-    )
-    if not is_image or len(data) < MIN_IMAGE_BYTES:
-        raise HTTPException(status_code=422, detail="Зураг тодорхойгүй байна. Дахин зураг авна уу.")
+    # Лаб 12: 5 MB + 1 байтаас илүүг уншихгүй — асар том файл санах ойг дүүргэхгүй
+    data = await image.read(MAX_IMAGE_BYTES + 1)
+    # Файлын агуулгыг (magic bytes) шалгана; нэр, content-type-д итгэхгүй
+    is_valid, error = validate_image_upload(image.filename, image.content_type, data)
+    if not is_valid:
+        raise HTTPException(status_code=422, detail=error)
 
     disease_code, confidence = predict(data)
     status = "AI_DONE" if confidence >= CONFIDENCE_THRESHOLD else "NEEDS_REVIEW"
