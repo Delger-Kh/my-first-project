@@ -12,3 +12,5 @@ mobile
 Dockerfile
 docker-compose.yml
 .dockerignore
+monitoring
+reports

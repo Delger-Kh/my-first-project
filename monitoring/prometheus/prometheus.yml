@@ -1,0 +1,22 @@
+# Лаб 13 — алхам 3: Prometheus тохиргоо
+# Prometheus 5 секунд тутам API-ийн /metrics endpoint-ийг "scrape" хийнэ.
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s   # alert rule-уудыг 5 секунд тутам шалгана
+
+rule_files:
+  - /etc/prometheus/alert_rules.yml
+
+scrape_configs:
+  # Ургамлын өвчин илрүүлэх системийн backend API (docker compose доторх "api" сервис)
+  - job_name: plant-api
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["api:3000"]
+        labels:
+          app: plant-api
+
+  # Prometheus өөрийгөө хянана
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]

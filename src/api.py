@@ -5,6 +5,7 @@ Flutter мобайл апп энэ API руу HTTP/JSON хүсэлт илгээ�
   POST /api/diagnoses         — навчны зураг илгээж онош авах
   GET  /api/diagnoses         — оношийн түүх
   GET  /health                — сервер ба өгөгдлийн сангийн төлөв
+  GET  /metrics               — Prometheus metrics (Лаб 13)
 """
 
 import hashlib
@@ -15,6 +16,7 @@ from sqlalchemy import select, text
 
 from app import APP_NAME
 from db import Diagnosis, Disease, SessionLocal, db_kind, init_db
+from metrics import metrics_endpoint, metrics_middleware, record_diagnosis
 from validation import MAX_IMAGE_BYTES, validate_image_upload
 
 VERSION = "1.1"
@@ -35,6 +37,10 @@ app = FastAPI(
     version=VERSION,
     lifespan=lifespan,
 )
+
+# Лаб 13: хүсэлт бүрийн тоо, хугацааг Prometheus metric болгон бүртгэнэ
+app.middleware("http")(metrics_middleware)
+app.add_api_route("/metrics", metrics_endpoint, methods=["GET"], include_in_schema=False)
 
 
 def predict(image_bytes: bytes):
@@ -74,10 +80,12 @@ async def create_diagnosis(plant_name: str = Form(...), image: UploadFile = File
     # Файлын агуулгыг (magic bytes) шалгана; нэр, content-type-д итгэхгүй
     is_valid, error = validate_image_upload(image.filename, image.content_type, data)
     if not is_valid:
+        record_diagnosis("REJECTED")
         raise HTTPException(status_code=422, detail=error)
 
     disease_code, confidence = predict(data)
     status = "AI_DONE" if confidence >= CONFIDENCE_THRESHOLD else "NEEDS_REVIEW"
+    record_diagnosis(status, confidence)
 
     with SessionLocal() as session:
         disease = session.get(Disease, disease_code)

@@ -1,0 +1,9 @@
+# Лаб 13 — алхам 7: /var/lib/grafana/dashboards доторх JSON dashboard-уудыг автоматаар ачаална
+apiVersion: 1
+providers:
+  - name: plant-api
+    folder: "Лаб 13"
+    type: file
+    allowUiUpdates: true
+    options:
+      path: /var/lib/grafana/dashboards

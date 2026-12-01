@@ -21,3 +21,15 @@
    ```
    - API баримт: http://localhost:3000/docs
    - Flutter холболт: `mobile/plant_api.dart` (Android emulator → `http://10.0.2.2:3000`)
+
+   ## Лаб 13 — Prometheus + Grafana хяналтын самбар
+   API нь `/metrics` endpoint-оор metric экспортлоно → Prometheus 5 сек тутам цуглуулна → Grafana dashboard дээр харуулна.
+
+   ```
+   docker compose up -d --build                      # API + DB + Prometheus + Grafana
+   docker compose exec api python scripts/load_test.py   # 2 минут хиймэл ачаалал
+   ```
+   - Metrics: http://localhost:3000/metrics
+   - Prometheus: http://localhost:9090 (Status → Targets, Alerts)
+   - Grafana: http://localhost:3001 (admin / admin) → "Plant API — Хяналтын самбар (Лаб 13)"
+   - Дэлгэрэнгүй: [`reports/lab13/README.md`](reports/lab13/README.md)

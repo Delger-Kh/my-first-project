@@ -1,0 +1,49 @@
+# Лаб 13 — алхам 8: Alert rule-ууд (threshold хэтэрвэл дохиолол өгнө)
+# Төлөв харах: http://localhost:9090/alerts   (Inactive → Pending → Firing)
+groups:
+  - name: plant-api
+    rules:
+      # 1. API унтарсан — Prometheus scrape хийж чадахгүй 30 секунд болсон
+      - alert: PlantApiDown
+        expr: up{job="plant-api"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Plant API ажиллахгүй байна"
+          description: "{{ $labels.instance }} 30 секундээс дээш хариу өгөхгүй байна."
+
+      # 2. Хүсэлтийн тоо хэт өссөн — секундэд 5-аас олон хүсэлт (load test-ээр шалгана)
+      - alert: HighRequestRate
+        expr: sum(rate(http_requests_total{job="plant-api"}[1m])) > 5
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "Хүсэлтийн тоо threshold-оос хэтэрлээ"
+          description: "Одоогийн ачаалал {{ $value | printf \"%.1f\" }} req/s (threshold: 5 req/s)."
+
+      # 3. Хариу удааширсан — 95% хүсэлт 0.5 секундээс удаан
+      - alert: HighResponseTime
+        expr: >
+          histogram_quantile(0.95,
+            sum by (le) (rate(http_request_duration_seconds_bucket{job="plant-api"}[1m]))
+          ) > 0.5
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "API-ийн хариу удаан байна"
+          description: "p95 хариу өгөх хугацаа {{ $value | printf \"%.2f\" }} секунд (threshold: 0.5s)."
+
+      # 4. Серверийн алдаа их — 5xx хариуны хувь 5%-аас их
+      - alert: HighErrorRate
+        expr: >
+          sum(rate(http_requests_total{job="plant-api",status=~"5.."}[1m]))
+          / sum(rate(http_requests_total{job="plant-api"}[1m])) > 0.05
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "5xx алдааны хувь өндөр байна"
+          description: "Хүсэлтийн {{ $value | humanizePercentage }} нь 5xx алдаа буцааж байна."

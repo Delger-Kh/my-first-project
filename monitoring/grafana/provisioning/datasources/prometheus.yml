@@ -1,0 +1,12 @@
+# Лаб 13 — алхам 6: Grafana асахдаа Prometheus-ийг өгөгдлийн эх сурвалж болгон автоматаар нэмнэ
+apiVersion: 1
+datasources:
+  - name: Prometheus
+    uid: prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090   # docker compose сүлжээн дэх сервисийн нэр
+    isDefault: true
+    editable: true
+    jsonData:
+      timeInterval: 5s

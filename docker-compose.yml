@@ -1,6 +1,11 @@
 # Лаб 8 — алхам 7: API + өгөгдлийн санг хамт ажиллуулах
+# Лаб 13 — Prometheus + Grafana хяналтын самбар нэмсэн
 #   docker compose up -d --build
-#   docker compose down        (өгөгдөл pgdata volume-д хадгалагдана)
+#   docker compose down        (өгөгдөл volume-уудад хадгалагдана)
+#
+#   API ........ http://localhost:3000/docs   (metrics: http://localhost:3000/metrics)
+#   Prometheus . http://localhost:9090        (targets: /targets, alerts: /alerts)
+#   Grafana .... http://localhost:3001        (admin / admin)
 services:
   db:
     image: postgres:16
@@ -19,7 +24,7 @@ services:
 
   api:
     build: .
-    image: plant-api:1.0
+    image: plant-api:1.1
     container_name: plant-api
     environment:
       DATABASE_URL: postgresql+psycopg://plant:plant123@db:5432/plantdb
@@ -30,5 +35,45 @@ services:
         condition: service_healthy   # DB бэлэн болсны дараа API асна
     restart: unless-stopped
 
+  # Лаб 13 — алхам 1, 3: API-ийн /metrics-ийг 5 секунд тутам цуглуулж хадгална
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    container_name: plant-prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=7d
+      - --web.enable-lifecycle          # curl -X POST localhost:9090/-/reload → тохиргоог дахин уншина
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/prometheus/alert_rules.yml:/etc/prometheus/alert_rules.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "9090:9090"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+  # Лаб 13 — алхам 1, 6, 7: Prometheus-ээс уншиж dashboard зурна
+  #   datasource ба dashboard нь monitoring/grafana/-аас автоматаар ачаалагдана (provisioning)
+  grafana:
+    image: grafana/grafana:12.1.0
+    container_name: plant-grafana
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin   # зөвхөн хичээлийн/локал орчинд
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/plant-api.json
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "3001:3000"   # Grafana дотроо 3000 дээр ажилладаг; API 3000-г эзэлсэн тул гадна 3001
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
 volumes:
   pgdata:
+  prometheus-data:
+  grafana-data:
