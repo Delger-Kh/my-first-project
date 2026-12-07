@@ -8,7 +8,7 @@
 #   Grafana .... http://localhost:3001        (admin / admin)
 services:
   db:
-    image: postgres:16
+    image: postgres:16-alpine
     container_name: plant-db
     environment:
       POSTGRES_USER: plant

@@ -33,3 +33,8 @@
    - Prometheus: http://localhost:9090 (Status → Targets, Alerts)
    - Grafana: http://localhost:3001 (admin / admin) → "Plant API — Хяналтын самбар (Лаб 13)"
    - Дэлгэрэнгүй: [`reports/lab13/README.md`](reports/lab13/README.md)
+   
+   ![Metrics](reports/lab13/metrics.png)
+   ![Targets](reports/lab13/targets.png)
+   ![Dashboard](reports/lab13/dashboard.png)
+   ![Alert](reports/lab13/alert.png)
