@@ -38,3 +38,9 @@
    ![Targets](reports/lab13/targets.png)
    ![Dashboard](reports/lab13/dashboard.png)
    ![Alert](reports/lab13/alert.png)
+
+   ## Лаб 14 — DORA Metrics + Спринт Ретроспектив
+   Репозиторийн git түүхээс DORA-ийн 4 үзүүлэлтийг тооцоолж, багийн ретроспектив хийсэн.
+   - Хүснэгт: [`reports/lab14/dora_metrics.xlsx`](reports/lab14/dora_metrics.xlsx)
+   - Тайлан + ретроспектив: [`reports/lab14/README.md`](reports/lab14/README.md)
+   - Дүгнэлт: Deployment Frequency **Medium** · Lead Time **Elite** · Change Failure Rate **Medium** · Time to Restore **Low**
